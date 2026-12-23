@@ -6,10 +6,18 @@ set -u
 
 THEME_DIR="$HOME/.local/state/omarchy/current/theme"
 SOURCE="$THEME_DIR/opencode-desktop.json"
-DEST_DIR="${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}/themes"
+CONFIG_DIR="${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
+DEST_DIR="$CONFIG_DIR/themes"
 DEST="$DEST_DIR/omarchy.json"
 
 [[ -f $SOURCE ]] || exit 0
+
+# Do not create a stray OpenCode config directory on machines without OpenCode.
+if [[ ! -d $CONFIG_DIR ]] &&
+   ! command -v opencode >/dev/null 2>&1 &&
+   ! command -v opencode-desktop >/dev/null 2>&1; then
+  exit 0
+fi
 
 mkdir -p "$DEST_DIR"
 tmp=$(mktemp "$DEST.XXXXXX") || exit 1
