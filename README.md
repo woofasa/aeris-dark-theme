@@ -78,7 +78,7 @@ copy the file to `~/.config/zed/themes/omarchy.json`.
 - `neovim.lua` - Neovim plugin spec (applied by the Lua hook or manually)
 - `looknfeel.lua` - Hyprland look and feel (applied by the Lua hook or manually)
 - `opencode-desktop.json` - OpenCode Desktop theme (applied by the OpenCode hook)
-- `zed.json` - Zed theme generated from `colors.toml` (applied by the Zed hook)
+- `zed.json` - Zed theme synced with the Neovim palette (applied by the Zed hook)
 - `hooks/theme-set.d/20-opencode-desktop` - theme-set hook syncing the OpenCode Desktop theme
 - `hooks/theme-set.d/30-theme-lua` - theme-set hook syncing `looknfeel.lua` and `neovim.lua`
 - `hooks/theme-set.d/40-zed` - theme-set hook syncing the Zed theme
