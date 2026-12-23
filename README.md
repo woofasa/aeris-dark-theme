@@ -36,6 +36,20 @@ hyprctl reload
 Requires LazyVim and network access to GitHub for the `woofasa/aeris-nvim`
 plugin.
 
+## OpenCode Desktop
+
+`opencode-desktop.json` is a theme in the
+[OpenCode desktop theme format](https://opencode.ai/desktop-theme.json). Install
+the theme-set hook once so every Omarchy theme switch copies it into OpenCode's
+themes directory:
+
+```sh
+omarchy hook install theme-set hooks/theme-set.d/20-opencode-desktop
+```
+
+Then choose **Aeris Dark** under **Settings -> Appearance -> Theme** in OpenCode
+Desktop.
+
 ## Contents
 
 - `colors.toml` - theme palette
@@ -43,5 +57,7 @@ plugin.
 - `icons.theme` - icon theme (`Yaru-sage`)
 - `neovim.lua` - Neovim plugin spec (manual install, see above)
 - `looknfeel.lua` - Hyprland look and feel (manual install, see above)
+- `opencode-desktop.json` - OpenCode Desktop theme (manual hook install, see above)
+- `hooks/theme-set.d/20-opencode-desktop` - theme-set hook syncing the OpenCode Desktop theme
 - `backgrounds/` - wallpapers, cycle with `omarchy theme bg next`
 - `preview.png` - preview shown in the theme picker

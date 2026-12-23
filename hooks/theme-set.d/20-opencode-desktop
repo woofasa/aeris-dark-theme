@@ -1,0 +1,20 @@
+#!/bin/bash
+# Copy the theme's OpenCode Desktop theme into the global OpenCode themes
+# directory. Installed by Aeris; the file name is stable so Desktop keeps the
+# selected theme id across Omarchy theme switches.
+set -u
+
+THEME_DIR="$HOME/.local/state/omarchy/current/theme"
+SOURCE="$THEME_DIR/opencode-desktop.json"
+DEST_DIR="${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}/themes"
+DEST="$DEST_DIR/omarchy.json"
+
+[[ -f $SOURCE ]] || exit 0
+
+mkdir -p "$DEST_DIR"
+tmp=$(mktemp "$DEST.XXXXXX") || exit 1
+if cp "$SOURCE" "$tmp" && mv "$tmp" "$DEST"; then
+  exit 0
+fi
+rm -f "$tmp"
+exit 1
