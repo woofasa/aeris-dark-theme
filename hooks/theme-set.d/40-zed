@@ -1,0 +1,28 @@
+#!/bin/bash
+# Copy the theme's Zed theme into the global Zed themes directory. Installed by
+# Aeris; the file name is stable so Zed keeps the selected theme across Omarchy
+# theme switches.
+set -u
+
+THEME_DIR="$HOME/.local/state/omarchy/current/theme"
+SOURCE="$THEME_DIR/zed.json"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zed"
+DEST_DIR="$CONFIG_DIR/themes"
+DEST="$DEST_DIR/omarchy.json"
+
+[[ -f $SOURCE ]] || exit 0
+
+# Do not create a stray Zed config directory on machines without Zed.
+if [[ ! -d $CONFIG_DIR ]] &&
+   ! command -v zed >/dev/null 2>&1 &&
+   ! command -v zeditor >/dev/null 2>&1; then
+  exit 0
+fi
+
+mkdir -p "$DEST_DIR"
+tmp=$(mktemp "$DEST.XXXXXX") || exit 1
+if cp "$SOURCE" "$tmp" && mv "$tmp" "$DEST"; then
+  exit 0
+fi
+rm -f "$tmp"
+exit 1
