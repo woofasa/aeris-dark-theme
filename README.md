@@ -12,18 +12,36 @@ omarchy theme install https://github.com/woofasa/aeris-dark-theme.git
 ```
 
 The theme is applied immediately. When installing from a git repository,
-Omarchy skips every `*.lua` file, so two of them have to be installed by hand
-(see below).
+Omarchy skips every `*.lua` file, so install the theme-set hooks once (or copy
+the Lua files by hand, see below).
+
+## Hook installation
+
+Install the theme-set hooks once so every Omarchy theme switch:
+
+- copies `opencode-desktop.json` into OpenCode's themes directory as
+  `omarchy.json`
+- syncs `looknfeel.lua` and `neovim.lua` into the Hyprland and Neovim configs,
+  restoring the previous files on themes that do not ship them
+
+```sh
+T=~/.config/omarchy/themes/aeris-dark
+omarchy hook install theme-set "$T/hooks/theme-set.d/20-opencode-desktop"
+omarchy hook install theme-set "$T/hooks/theme-set.d/30-theme-lua"
+```
+
+The Lua hook keeps the original files in `~/.local/state/omarchy/theme-lua/`.
 
 ## Manual installation of Lua files
 
-The files stay in the cloned theme directory, `~/.config/omarchy/themes/aeris/`.
+The hook above handles this automatically. To copy the files by hand instead,
+they stay in the cloned theme directory, `~/.config/omarchy/themes/aeris-dark/`.
 Copy them into place:
 
 ```sh
-T=~/.config/omarchy/themes/aeris
+T=~/.config/omarchy/themes/aeris-dark
 
-# Neovim (LazyVim): aeris-nvim plugin and colorscheme.
+# Neovim (LazyVim): aeris-dark.nvim plugin and colorscheme.
 # For a repository install a plain copy is needed, not a symlink.
 cp "$T/neovim.lua" ~/.config/nvim/lua/plugins/theme.lua
 
@@ -33,31 +51,25 @@ cp "$T/looknfeel.lua" ~/.config/hypr/looknfeel.lua
 hyprctl reload
 ```
 
-Requires LazyVim and network access to GitHub for the `woofasa/aeris-nvim`
+Requires LazyVim and network access to GitHub for the `woofasa/aeris-dark.nvim`
 plugin.
 
 ## OpenCode Desktop
 
 `opencode-desktop.json` is a theme in the
-[OpenCode desktop theme format](https://opencode.ai/desktop-theme.json). Install
-the theme-set hook once so every Omarchy theme switch copies it into OpenCode's
-themes directory:
-
-```sh
-omarchy hook install theme-set hooks/theme-set.d/20-opencode-desktop
-```
-
-Then choose **Aeris Dark** under **Settings -> Appearance -> Theme** in OpenCode
-Desktop.
+[OpenCode desktop theme format](https://opencode.ai/desktop-theme.json). After
+installing the hook above, choose **Aeris Dark** under
+**Settings -> Appearance -> Theme** in OpenCode Desktop.
 
 ## Contents
 
 - `colors.toml` - theme palette
 - `shell.toml` - Omarchy bar and menu styling
 - `icons.theme` - icon theme (`Yaru-sage`)
-- `neovim.lua` - Neovim plugin spec (manual install, see above)
-- `looknfeel.lua` - Hyprland look and feel (manual install, see above)
-- `opencode-desktop.json` - OpenCode Desktop theme (manual hook install, see above)
+- `neovim.lua` - Neovim plugin spec (applied by the Lua hook or manually)
+- `looknfeel.lua` - Hyprland look and feel (applied by the Lua hook or manually)
+- `opencode-desktop.json` - OpenCode Desktop theme (applied by the OpenCode hook)
 - `hooks/theme-set.d/20-opencode-desktop` - theme-set hook syncing the OpenCode Desktop theme
+- `hooks/theme-set.d/30-theme-lua` - theme-set hook syncing `looknfeel.lua` and `neovim.lua`
 - `backgrounds/` - wallpapers, cycle with `omarchy theme bg next`
 - `preview.png` - preview shown in the theme picker

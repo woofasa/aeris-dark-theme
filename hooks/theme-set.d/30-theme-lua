@@ -1,0 +1,75 @@
+#!/bin/bash
+# Sync a theme's Lua config files into the user's config directories.
+# Omarchy refuses to stage *.lua from git-installed themes, so this hook copies
+# looknfeel.lua and neovim.lua from the selected theme and restores the user's
+# previous files when switching to a theme that does not ship them.
+set -u
+
+THEME_NAME="${1:-}"
+[[ -n $THEME_NAME && $THEME_NAME != */* ]] || exit 0
+
+THEME_DIR="$HOME/.config/omarchy/themes/$THEME_NAME"
+STATE_DIR="$HOME/.local/state/omarchy/theme-lua"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# Copy source over dest, keeping the first dest seen as the user's original so
+# a later theme without this file can put it back.
+sync_file() {
+  local name="$1" dest="$2"
+  local source="$THEME_DIR/$name"
+  local saved="$STATE_DIR/$name.orig"
+  local absent="$STATE_DIR/$name.absent"
+
+  if [[ -f $source ]]; then
+    mkdir -p "$STATE_DIR" "${dest%/*}" || return 1
+    if [[ ! -e $saved && ! -L $saved && ! -e $absent ]]; then
+      if [[ -e $dest || -L $dest ]]; then
+        cp -a -- "$dest" "$saved" || return 1
+      else
+        : >"$absent" || return 1
+      fi
+    fi
+
+    local tmp
+    tmp=$(mktemp "$dest.XXXXXX") || return 1
+    if cp -- "$source" "$tmp" && mv -f -- "$tmp" "$dest"; then
+      return 0
+    fi
+    rm -f -- "$tmp"
+    return 1
+  fi
+
+  # The theme ships no such file: put the user's original back, if we replaced it.
+  if [[ -e $saved || -L $saved ]]; then
+    mkdir -p "${dest%/*}" || return 1
+    local tmp
+    tmp=$(mktemp "$dest.XXXXXX") || return 1
+    rm -f -- "$tmp"
+    if cp -a -- "$saved" "$tmp" && mv -f -- "$tmp" "$dest"; then
+      rm -f -- "$saved"
+      return 0
+    fi
+    rm -f -- "$tmp"
+    return 1
+  fi
+
+  if [[ -e $absent ]]; then
+    rm -f -- "$dest" && rm -f -- "$absent"
+    return
+  fi
+
+  return 0
+}
+
+sync_file looknfeel.lua "$CONFIG_DIR/hypr/looknfeel.lua"
+looknfeel_status=$?
+sync_file neovim.lua "$CONFIG_DIR/nvim/lua/plugins/theme.lua"
+neovim_status=$?
+
+if (( looknfeel_status == 0 )) &&
+   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] &&
+   command -v hyprctl >/dev/null 2>&1; then
+  hyprctl reload >/dev/null 2>&1 || true
+fi
+
+(( looknfeel_status == 0 && neovim_status == 0 ))
